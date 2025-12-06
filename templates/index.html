@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EmoVibe - Emotion Detector</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#0a0e1f; --card:#11182b; --accent:#00d4ff; --success:#00ff9d; --warn:#ffb800; --danger:#ff6b6b;
+      --glass: rgba(255,255,255,0.05); --text:#e0f2ff;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+    body{background:linear-gradient(135deg,#0a0e1f,#1a1f3d);color:var(--text);min-height:100vh}
+    .app{display:flex;gap:20px;padding:20px;max-width:1400px;margin:auto}
+    .sidebar{width:280px;background:var(--card);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.5);backdrop-filter:blur(10px);border:1px solid rgba(0,212,255,0.1)}
+    .brand{font-size:28px;font-weight:900;background:linear-gradient(90deg,#00d4ff,#ff00d4);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .nav{margin-top:30px;display:flex;flex-direction:column;gap:10px}
+    .nav button{background:transparent;border:none;color:#aaa;padding:12px 16px;border-radius:12px;text-align:left;cursor:pointer;transition:all .3s;font-weight:500}
+    .nav button:hover{background:var(--glass);color:white;transform:translateX(8px)}
+    .nav button.active{background:var(--accent);color:black;font-weight:700}
+    .main{flex:1}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    h1{font-size:28px;font-weight:800;background:linear-gradient(90deg,#00ff9d,#00d4ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .grid{display:grid;grid-template-columns:1fr 400px;gap:20px}
+    .card{background:var(--card);padding:20px;border-radius:16px;box-shadow:0 15px 35px rgba(0,0,0,0.4);border:1px solid rgba(0,212,255,0.15);backdrop-filter:blur(10px)}
+    video{width:100%;border-radius:16px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
+    .btn{padding:12px 20px;border-radius:12px;border:none;background:var(--accent);color:black;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .3s;box-shadow:0 4px 15px rgba(0,212,255,0.3)}
+    .btn:hover{transform:translateY(-3px);box-shadow:0 10px 25px rgba(0,212,255,0.5)}
+    .btn.secondary{background:#222940;border:1px solid #444;color:#aaa}
+    .loader{border:4px solid #222;border-top:4px solid var(--accent);border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:20px auto}
+    @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+    .emotion-box{text-align:center;margin-top:15px}
+    .emotion-label{font-size:48px;font-weight:900;margin:10px 0;text-transform:capitalize;background:linear-gradient(90deg,#ff00d4,#00d4ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .quote{font-style:italic;color:#00ff9d;margin:15px 0;font-size:18px;line-height:1.5}
+    .team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:20px}
+    .team-card{text-align:center;padding:15px;background:var(--glass);border-radius:16px;border:1px solid rgba(0,212,255,0.2)}
+    .team-card img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid var(--accent);box-shadow:0 0 20px rgba(0,212,255,0.4)}
+    .pulse{animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar card">
+      <div class="brand">EmoVibe</div>
+      <div class="nav">
+        <button onclick="show('main')" class="active">Live Detection</button>
+        <button onclick="show('dashboard')">My Records</button>
+        <button onclick="location.href='/logout'">Logout</button>
+      </div>
+      <div style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1)">
+        <div style="color:#888;font-size:14px">Logged in as</div>
+        <div style="font-weight:700;font-size:18px;margin-top:5px;color:var(--accent)">{{ username }}</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <h1>Emotion Detector</h1>
+        <div style="background:var(--glass);padding:10px 16px;border-radius:50px;backdrop-filter:blur(10px)">
+          Hi, <strong>{{ username }}</strong> 👋
+        </div>
+      </header>
+
+      <div id="mainSection" class="grid">
+        <div class="card">
+          <h2 style="margin-bottom:15px">Live Camera Feed</h2>
+          <video id="video" autoplay playsinline></video>
+          
+          <div class="controls">
+            <button id="startBtn" class="btn">Start Detection</button>
+            <button id="snapshotBtn" class="btn secondary">Snapshot</button>
+            <button id="saveBtn" class="btn">Save Mood</button>
+            <button id="musicBtn" class="btn secondary">Play Music</button>
+          </div>
+
+          <div id="loader" class="loader hidden"></div>
+
+          <div class="emotion-box">
+            <div class="emotion-label" id="emotionLabel">—</div>
+            <div style="font-size:18px;color:#aaa" id="emotionScore">Confidence: —</div>
+            <div class="quote" id="quoteText">Click "Start Detection" to begin...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="margin-bottom:15px"><strong>Our Amazing Team</strong></div>
+          <div class="team-grid">
+            <div class="team-card">
+              <img src="/static/team/aditya.jpg" alt="Aditya">
+              <div style="margin-top:10px;font-weight:700">Aditya Kanaujiya</div>
+              <div style="color:#888;font-size:13px">Full Stack Lead</div>
+            </div>
+            <div class="team-card">
+              <img src="/static/team/aarzoo.jpg" alt="Aarzoo">
+              <div style="margin-top:10px;font-weight:700">Aarzoo Singh</div>
+              <div style="color:#888;font-size:13px">UI/UX Designer</div>
+            </div>
+            <div class="team-card">
+              <img src="/static/team/abhishek.jpg" alt="Abhishek">
+              <div style="margin-top:10px;font-weight:700">Abhishek Sahu</div>
+              <div style="color:#888;font-size:13px">ML Engineer</div>
+            </div>
+            <div class="team-card">
+              <img src="/static/team/anamika.jpg" alt="Anamika">
+              <div style="margin-top:10px;font-weight:700">Anamika Rajpoot</div>
+              <div style="color:#888;font-size:13px">Backend & DB</div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;text-align:center;color:#888;font-size:14px">
+            Made with ❤️ for real emotions
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboardSection" class="card hidden" style="margin-top:20px">
+        <h2>Saved Emotion Records</h2>
+        <div id="recordsTable" style="margin-top:15px;color:#ccc">
+          Loading your mood history...
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+  const video = document.getElementById('video');
+  const startBtn = document.getElementById('startBtn');
+  const loader = document.getElementById('loader');
+  const emotionLabel = document.getElementById('emotionLabel');
+  const emotionScore = document.getElementById('emotionScore');
+  const quoteText = document.getElementById('quoteText');
+  let stream = null;
+  let detecting = false;
+  let currentAudio = null;
+
+  const hindiMusic = {
+    happy: "/static/music/happy_bollywood.mp3",
+    sad: "/static/music/sad_bollywood.mp3",
+    angry: "/static/music/calm_bollywood.mp3",
+    surprised: "/static/music/energetic_bollywood.mp3",
+    neutral: "/static/music/neutral_bollywood.mp3"
+  };
+
+  const quotes = {
+    happy: ["ज़िंदगी मुस्कुरा रही है, आप भी मुस्कुराइए! 😄", "खुश रहो, क्योंकि खुशी सबसे सस्ती दवा है!", "आज का दिन आपके नाम!"],
+    sad: ["दुख बुरा नहीं, ये बताता है कि आपमें एहसास है।", "हर रात के बाद सुबह होती है। बस थोड़ा इंतज़ार करो।", "तुम अकेले नहीं हो। हम सब साथ हैं।"],
+    angry: ["गुस्सा आने पर 10 तक गिनो। फिर भी आए तो 100 तक 😅", "गहरी साँस लो। सब ठीक हो जाएगा।", "शांति सबसे बड़ा जवाब है।"],
+    surprised: ["वाह! ये तो सरप्राइज था! 😲", "कभी-कभी ज़िंदगी ऐसे ही चौंकाती है!", "अच्छा सरप्राइज था ना?"],
+    neutral: ["शांत मन, सही फैसले।", "संतुलन ही जीवन है।", "तुम बिल्कुल परफेक्ट हो ऐसे ही।"]
+  };
+
+  async function startCamera() {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = stream;
+  }
+
+  function capture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    return canvas.toDataURL('image/jpeg', 0.9);
+  }
+
+  async function detectEmotion() {
+    if (!detecting) return;
+    loader.classList.remove('hidden');
+    try {
+      const img = capture();
+      const res = await fetch('/detect', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({image: img})
+      });
+      const data = await res.json();
+      loader.classList.add('hidden');
+
+      const emo = data.emotion || "neutral";
+      emotionLabel.textContent = emo.toUpperCase();
+      emotionScore.textContent = `Confidence: ${data.score}%`;
+
+      const qlist = quotes[emo] || quotes.neutral;
+      quoteText.textContent = qlist[Math.floor(Math.random() * qlist.length)];
+
+      // Auto play music
+      if (currentAudio) currentAudio.pause();
+      const musicUrl = hindiMusic[emo] || hindiMusic.neutral;
+      currentAudio = new Audio(musicUrl);
+      currentAudio.loop = true;
+      currentAudio.play().catch(() => {});
+
+    } catch (e) {
+      console.error(e);
+    }
+    setTimeout(detectEmotion, 2000);
+  }
+
+  startBtn.onclick = async () => {
+    if (!stream) await startCamera();
+    detecting = !detecting;
+    startBtn.textContent = detecting ? "Stop Detection" : "Start Detection";
+    startBtn.style.background = detecting ? "#ff6b6b" : "";
+    if (detecting) detectEmotion();
+  };
+
+  document.getElementById('snapshotBtn').onclick = () => {
+    const img = capture();
+    const win = window.open('');
+    win.document.write(`<img src="${img}" style="width:100%;height:100vh;object-fit:contain;background:black"/>`);
+  };
+
+  document.getElementById('saveBtn').onclick = async () => {
+    const img = capture();
+    const emo = emotionLabel.textContent.toLowerCase();
+    await fetch('/api/save_record', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        image_base64: img,
+        emotion: emo,
+        score: parseFloat(emotionScore.textContent.match(/\d+/)?.[0] || 0),
+        timestamp: new Date().toISOString()
+      })
+    });
+    alert("Mood saved successfully! 🎉");
+  };
+
+  function show(section) {
+    document.querySelectorAll('#mainSection, #dashboardSection').forEach(el => el.classList.add('hidden'));
+    document.getElementById(section + 'Section').classList.remove('hidden');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.querySelector(`button[onclick="show('${section}')"]`).classList.add('active');
+    if (section === 'dashboard') fetch('/api/records').then(r => r.json()).then(data => {
+      document.getElementById('recordsTable').innerHTML = data.length === 0 ? "<p>No records yet</p>" :
+        data.map(r => `<div style="margin:10px 0;padding:10px;background:#1a2238;border-radius:12px">
+          <strong>${r.emotion.toUpperCase()}</strong> - ${new Date(r.timestamp).toLocaleString()}
+          ${r.image_path ? `<a href="${r.image_path}" target="_blank">View Image</a>` : ''}
+        </div>`).join('');
+    });
+  }
+
+  // Auto start camera on first click anywhere
+  document.body.onclick = async function init(e) {
+    if (!stream) await startCamera();
+    document.body.onclick = null;
+  };
+</script>
+</body>
+</html>

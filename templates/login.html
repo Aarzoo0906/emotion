@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login • EmoVibe</title>
+  <style>
+    :root {
+      --bg: #0a0e1f;
+      --card: #11182b;
+      --accent: #00d4ff;
+      --text: #e0f2ff;
+      --muted: #8892b0;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0a0e1f, #1a1f3d);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card);
+      padding: 40px 35px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      border: 1px solid rgba(0,212,255,0.2);
+      backdrop-filter: blur(15px);
+      text-align: center;
+    }
+    .brand {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #00d4ff, #ff00d4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+    .tagline {
+      color: var(--muted);
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 12px 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: white;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.2);
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: black;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background: #00b7ff;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0,212,255,0.4);
+    }
+    .links {
+      margin-top: 25px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .links a:hover { text-decoration: underline; }
+
+    .flash {
+      padding: 12px 16px;
+      margin: 15px 0;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .flash.error   { background: rgba(255,107,107,0.15); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3); }
+    .flash.success { background: rgba(0,255,157,0.15); color: #00ff9d; border: 1px solid rgba(0,255,157,0.3); }
+    .flash.info    { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="brand">EmoVibe</div>
+    <div class="tagline">Feel. Detect. Vibe.</div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <input type="text" name="username" placeholder="Username" required autofocus>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+
+    <div class="links">
+      Don't have an account? <a href="/register">Register here</a>
+    </div>
+  </div>
+
+</body>
+</html>
